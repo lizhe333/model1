@@ -1,0 +1,67 @@
+{
+  "seed": 12001,
+  "data_root": "/data/public/datasets/EfficientWAM/libero_spatial",
+  "raw_hdf5_root": "/data/users/lizhe/LIBERO/datasets/libero_spatial",
+  "model_root": "/data/public/models/Wan2.1-T2V-1.3B",
+  "wan_code_root": "/data/users/lizhe/FastWAM/src",
+  "vla_adapter_root": "/home/lizhe/data/I-003_fast_video_dit_to_wam/VLA-Adapter",
+  "device": "cuda:0",
+  "torch_dtype": "bfloat16",
+  "torch_num_threads": 8,
+  "sample_strategy": "evenly_spaced",
+  "sample_count": 4096,
+  "sample_pool_multiplier": 2,
+  "split_group_key": "episode",
+  "dev_group_modulo": 5,
+  "dev_group_remainder": 3,
+  "test_group_modulo": 5,
+  "test_group_remainder": 4,
+  "wan_feature_states": [
+    {
+      "layer": 5,
+      "timestep": 250.0
+    },
+    {
+      "layer": 5,
+      "timestep": 0.0
+    },
+    {
+      "layer": 10,
+      "timestep": 250.0
+    }
+  ],
+  "token_stride": 1,
+  "proprio_dim": 8,
+  "proprio_keys": [
+    "ee_pos",
+    "ee_ori",
+    "gripper_states"
+  ],
+  "adapter": {
+    "variants": [
+      "pooled_mlp",
+      "random_hidden_bridge",
+      "no_action_query",
+      "no_proprio",
+      "vla_adapter_bridge"
+    ],
+    "hidden_dim": 256,
+    "pooled_mlp_hidden_dim": 256,
+    "vla_layers": 25,
+    "layered_wan_states": true,
+    "use_pro_version": true,
+    "dropout": 0.05,
+    "epochs": 60,
+    "batch_size": 8,
+    "learning_rate": 0.0005,
+    "weight_decay": 0.0001,
+    "grad_clip_norm": 1.0,
+    "patience": 15
+  },
+  "acceptance": {
+    "min_relative_l1_improvement": 0.03,
+    "min_train_l1_drop": 0.05
+  },
+  "training_mode": "warmup_subset",
+  "dataset_scope": "warmup_cached_libero_spatial"
+}
