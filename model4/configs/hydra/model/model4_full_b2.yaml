@@ -1,0 +1,75 @@
+defaults:
+  - lightwam
+  - _self_
+
+_target_: model4.runtime.create_model4_wam
+
+# Model4 keeps model3's proposal policy and adds the full action-conditioned
+# B2 rollout. StateFusion remains disabled.
+state_fusion_action_expert_config: null
+model3_warmstart_path: ${oc.env:MODEL3_WARMSTART_PATH,""}
+model3_warmstart_sha256: ${oc.env:MODEL3_WARMSTART_SHA256,""}
+
+video_dit_config:
+  action_conditioned: true
+  use_gradient_checkpointing: false
+
+full_b2_config:
+  enabled: true
+  action_video_freq_ratio: ${data.train.action_video_freq_ratio}
+  environment_video_frames: 33
+  long_latent_frames: 9
+  short_latent_frames: 3
+  short_video_frames: 9
+  long_action_horizon: 32
+  candidate_action_horizon: 8
+  actions_per_latent_transition: 4
+  candidate_count: 4
+  candidate_microbatch: 1
+  action_inference_steps: 10
+  video_inference_steps: 10
+  share_video_noise_across_candidates: true
+  negative_action_strategy: in_batch_roll
+  negative_action_offset: 0.25
+  long_video_gradient_checkpointing: false
+  short_dynamics_gradient_checkpointing: true
+  observation_gradient_checkpointing: false
+
+outcome_value_head_config:
+  latent_channels: 16
+  hidden_dim: 512
+  num_heads: 8
+  num_layers: 4
+  num_outcome_queries: 16
+  ffn_multiplier: 4
+  spatial_patch_size: 2
+  terminal_score_weight: 0.25
+
+action_query_policy_config:
+  query_dim: 512
+  num_action_queries: 64
+  query_num_heads: 8
+  query_bridge_depth: 2
+  query_ffn_multiplier: 4
+  query_dropout: 0.0
+  feature_source: adapted
+
+  hidden_dim: 512
+  ffn_dim: 2048
+  num_heads: 8
+  attn_head_dim: 64
+  num_layers: 16
+  freq_dim: 256
+  eps: 1.0e-06
+  action_horizon: 8
+  use_gradient_checkpointing: false
+
+loss:
+  lambda_long_video: 1.0
+  lambda_dynamics: 1.0
+  lambda_action: 1.0
+  lambda_progress: 0.25
+  lambda_terminal: 0.1
+  lambda_rank: 0.1
+  rank_margin: 0.2
+  terminal_positive_weight: 8.0
